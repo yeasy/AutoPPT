@@ -74,8 +74,15 @@ jobs:
         . .venv-smoke/bin/activate
         python -m pip install --upgrade pip
         pip install dist/*.whl
-        autoppt --help > /dev/null
-        python -c "import autoppt; print(autoppt.__version__)"
+        cd "$(mktemp -d)"
+        AUTOPPT_OFFLINE=1 autoppt --provider mock --topic "Release 验证" --slides 11 --output smoke.pptx
+        python - <<'PYTHON'
+        from pptx import Presentation
+
+        slides = Presentation("smoke.pptx").slides
+        assert len(slides) == 11, len(slides)
+        assert any("Release 验证" in shape.text for shape in slides[0].shapes if shape.has_text_frame)
+        PYTHON
 
     - name: Upload build artifacts
       uses: actions/upload-artifact@v4
