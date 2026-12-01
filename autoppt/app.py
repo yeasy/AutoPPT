@@ -119,12 +119,13 @@ with st.sidebar:
     st.header("⚙️ Configuration")
 
     provider_options = get_supported_providers()
+    default_provider = "mock" if "mock" in provider_options else provider_options[0]
     provider = st.selectbox(
         "🤖 AI Provider",
         options=provider_options,
-        index=provider_options.index("mock") if "mock" in provider_options else 0,
+        index=provider_options.index(default_provider),
         help="Select the AI provider. Use mock for testing without API keys.",
-    )
+    ) or default_provider
 
     model = None
     if provider != "mock":
@@ -134,12 +135,13 @@ with st.sidebar:
             help="Select the specific model to use.",
         )
 
+    style_options = get_all_styles()
     style = st.selectbox(
         "🎨 Visual Theme",
-        options=get_all_styles(),
+        options=style_options,
         index=0,
         help="Choose the visual theme for your presentation.",
-    )
+    ) or style_options[0]
 
     auto_style = st.checkbox(
         "✨ Auto-detect style",
@@ -351,7 +353,7 @@ if editable_options:
                         provider_name=st.session_state.generated_provider,
                         model=st.session_state.generated_model,
                     ) as remix_gen:
-                        target_layout = WORKBENCH_LAYOUT_OPTIONS[target_layout_label]
+                        target_layout = WORKBENCH_LAYOUT_OPTIONS.get(target_layout_label) if target_layout_label is not None else None
                         if remix_button:
                             updated_deck = remix_gen.remix_slide(
                                 deck_spec=current_deck,
